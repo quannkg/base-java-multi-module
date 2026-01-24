@@ -14,29 +14,22 @@ import co.elastic.clients.elasticsearch.indices.CreateIndexRequest;
 import co.elastic.clients.elasticsearch.indices.ExistsRequest;
 import co.elastic.clients.elasticsearch.indices.PutMappingRequest;
 import com.example.baseelastic.config.ElasticProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
 public class ElasticIndexService {
 
-    private static final Logger log = LoggerFactory.getLogger(ElasticIndexService.class);
-
     private final ElasticsearchClient client;
     private final ElasticProperties properties;
-    private final ObjectMapper objectMapper;
 
-    public ElasticIndexService(ElasticsearchClient client, ElasticProperties properties, ObjectMapper objectMapper) {
+    public ElasticIndexService(ElasticsearchClient client, ElasticProperties properties) {
         this.client = client;
         this.properties = properties;
-        this.objectMapper = objectMapper;
     }
 
     public boolean indexExists(String index) {
@@ -47,12 +40,15 @@ public class ElasticIndexService {
         }
     }
 
-    public void createIndex(String index, Map<String, Property> mappings, Map<String, Object> settings) {
+    public void createIndex(String index, Map<String, Property> mappings) {
         try {
-            CreateIndexRequest request = CreateIndexRequest.of(builder -> builder
-                .index(index)
-                .mappings(mappings != null ? mappingsBuilder -> mappingsBuilder.properties(mappings) : null)
-                .settings(settingsBuilder -> settings != null ? settingsBuilder.withJson(objectMapper.valueToTree(settings).traverse()) : settingsBuilder));
+            CreateIndexRequest request = CreateIndexRequest.of(builder -> {
+                builder.index(index);
+                if (mappings != null && !mappings.isEmpty()) {
+                    builder.mappings(mb -> mb.properties(mappings));
+                }
+                return builder;
+            });
             client.indices().create(request);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to create index " + index, e);

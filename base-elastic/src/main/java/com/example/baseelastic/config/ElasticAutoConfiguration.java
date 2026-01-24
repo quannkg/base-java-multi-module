@@ -55,8 +55,7 @@ public class ElasticAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ElasticIndexService elasticIndexService(ElasticsearchClient client, ElasticProperties properties,
-                                                   ObjectMapper mapper) {
-        return new ElasticIndexService(client, properties, mapper);
+    public ElasticIndexService elasticIndexService(ElasticsearchClient client, ElasticProperties properties) {
+        return new ElasticIndexService(client, properties);
     }
 }
