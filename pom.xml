@@ -25,6 +25,8 @@
         <module>base-redis</module>
         <module>base-rabbit</module>
         <module>base-minio</module>
+        <module>base-elastic</module>
+        <module>base-mongo</module>
     </modules>
 
     <dependencyManagement>
@@ -51,4 +53,3 @@
         </pluginManagement>
     </build>
 </project>
-

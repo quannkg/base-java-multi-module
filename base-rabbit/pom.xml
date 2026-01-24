@@ -10,9 +10,23 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>base-rabbit</artifactId>
-    <name>Base RabbitMQ (placeholder)</name>
+    <name>Base RabbitMQ</name>
     <packaging>jar</packaging>
 
-    <description>Placeholder for future RabbitMQ integrations.</description>
-</project>
+    <description>Reusable RabbitMQ configuration, publisher helpers, and listener base classes.</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
+</project>
