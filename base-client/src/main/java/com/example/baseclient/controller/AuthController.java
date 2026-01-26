@@ -5,6 +5,9 @@ import com.example.basemodel.dto.auth.LoginRequest;
 import com.example.basemodel.dto.auth.LoginResponse;
 import com.example.basemodel.dto.auth.LogoutRequest;
 import com.example.basemodel.dto.auth.RefreshTokenRequest;
+import com.example.basemodel.dto.auth.RegisterConfirmRequest;
+import com.example.basemodel.dto.auth.RegisterRequest;
+import com.example.basemodel.dto.auth.RegistrationInitResponse;
 import com.example.basemodel.dto.common.ApiResponse;
 import com.example.basesecurity.context.TraceIdHolder;
 import io.swagger.v3.oas.annotations.Operation;
@@ -43,5 +46,17 @@ public class AuthController {
     public ApiResponse<Void> logout(@Valid @RequestBody LogoutRequest request) {
         authService.logout(request);
         return ApiResponse.success(TraceIdHolder.getTraceId());
+    }
+
+    @PostMapping("/register/init")
+    @Operation(summary = "Bắt đầu đăng ký, sinh OTP và gửi qua email")
+    public ApiResponse<RegistrationInitResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ApiResponse.success(authService.register(request), TraceIdHolder.getTraceId());
+    }
+
+    @PostMapping("/register/confirm")
+    @Operation(summary = "Xác nhận OTP đăng ký và nhận token")
+    public ApiResponse<LoginResponse> confirm(@Valid @RequestBody RegisterConfirmRequest request) {
+        return ApiResponse.success(authService.confirmRegistration(request), TraceIdHolder.getTraceId());
     }
 }

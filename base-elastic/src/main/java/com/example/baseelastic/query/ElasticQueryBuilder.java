@@ -1,18 +1,17 @@
 package com.example.baseelastic.query;
 
+import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOptions;
+import co.elastic.clients.elasticsearch._types.SortOrder;
 import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
-import co.elastic.clients.elasticsearch._types.query_dsl.TermQuery;
-import co.elastic.clients.elasticsearch._types.query_dsl.TermsQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
+import co.elastic.clients.json.JsonData;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-import java.util.function.Consumer;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 public final class ElasticQueryBuilder {
 
@@ -24,12 +23,15 @@ public final class ElasticQueryBuilder {
     }
 
     public static Query term(String field, Object value) {
-        return Query.of(q -> q.term(TermQuery.of(t -> t.field(field).value(value))));
+        return Query.of(q -> q.term(t -> t.field(field).value(toFieldValue(value))));
     }
 
     public static Query terms(String field, Collection<?> values) {
-        return Query.of(q -> q.terms(TermsQuery.of(t -> t.field(field)
-            .terms(new TermsQueryField.Builder().value(values.stream().map(v -> builder -> builder.value(v)).toList()).build()))));
+        List<FieldValue> fieldValues = values.stream()
+            .map(ElasticQueryBuilder::toFieldValue)
+            .toList();
+        return Query.of(q -> q.terms(t -> t.field(field)
+            .terms(new TermsQueryField.Builder().value(fieldValues).build())));
     }
 
     public static RangeBuilder range(String field) {
@@ -40,8 +42,8 @@ public final class ElasticQueryBuilder {
         return pageable.getSort().stream()
             .map(order -> SortOptions.of(opt -> opt.field(field -> field.field(order.getProperty())
                 .order(order.isAscending()
-                    ? co.elastic.clients.elasticsearch._types.SortOrder.Asc
-                    : co.elastic.clients.elasticsearch._types.SortOrder.Desc))))
+                    ? SortOrder.Asc
+                    : SortOrder.Desc))))
             .toList();
     }
 
@@ -81,27 +83,46 @@ public final class ElasticQueryBuilder {
         }
 
         public RangeBuilder gte(Instant value) {
-            builder.gte(value.toString());
+            builder.gte(JsonData.of(value.toString()));
             return this;
         }
 
         public RangeBuilder lte(Instant value) {
-            builder.lte(value.toString());
+            builder.lte(JsonData.of(value.toString()));
             return this;
         }
 
         public RangeBuilder gt(Number value) {
-            builder.gt(value.toString());
+            builder.gt(JsonData.of(value));
             return this;
         }
 
         public RangeBuilder lt(Number value) {
-            builder.lt(value.toString());
+            builder.lt(JsonData.of(value));
             return this;
         }
 
         public Query build() {
             return Query.of(q -> q.range(builder.build()));
         }
+    }
+
+    private static FieldValue toFieldValue(Object value) {
+        if (value == null) {
+            throw new IllegalArgumentException("Elasticsearch term value must not be null");
+        }
+        if (value instanceof Integer || value instanceof Long || value instanceof Short || value instanceof Byte) {
+            return FieldValue.of(((Number) value).longValue());
+        }
+        if (value instanceof Float || value instanceof Double) {
+            return FieldValue.of(((Number) value).doubleValue());
+        }
+        if (value instanceof Boolean bool) {
+            return FieldValue.of(bool);
+        }
+        if (value instanceof String string) {
+            return FieldValue.of(string);
+        }
+        return FieldValue.of(JsonData.of(value));
     }
 }

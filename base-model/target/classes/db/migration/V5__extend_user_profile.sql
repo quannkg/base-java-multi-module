@@ -1,0 +1,9 @@
+ALTER TABLE user_profiles
+    ADD COLUMN first_name VARCHAR(128) NULL,
+    ADD COLUMN last_name VARCHAR(128) NULL,
+    ADD COLUMN nickname VARCHAR(128) NULL,
+    ADD COLUMN pseudonym VARCHAR(128) NULL,
+    ADD COLUMN gender VARCHAR(32) NULL,
+    ADD COLUMN phone_number VARCHAR(64) NULL,
+    ADD COLUMN email VARCHAR(255) NULL,
+    ADD COLUMN address VARCHAR(512) NULL;

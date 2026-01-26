@@ -1,7 +1,7 @@
 package com.example.baseredis.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Optional;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -40,7 +40,7 @@ public class RedisJsonService {
         try {
             byte[] data = objectMapper.writeValueAsBytes(raw);
             return Optional.of(objectMapper.readValue(data, type));
-        } catch (JsonProcessingException e) {
+        } catch (IOException e) {
             throw new IllegalStateException("Failed to convert cached object to " + type.getSimpleName(), e);
         }
     }
@@ -49,4 +49,3 @@ public class RedisJsonService {
         redisTemplate.delete(key);
     }
 }
-

@@ -2,7 +2,7 @@ package com.example.baseminio.service;
 
 import com.example.baseminio.config.MinioProperties;
 import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.HttpMethod;
+import io.minio.http.Method;
 import io.minio.MinioClient;
 import java.net.URI;
 import java.time.Duration;
@@ -18,14 +18,14 @@ public class MinioPresignedUrlService {
     }
 
     public URI createDownloadUrl(String bucket, String objectName, Duration ttl) {
-        return buildUrl(bucket, objectName, ttl, HttpMethod.GET);
+        return buildUrl(bucket, objectName, ttl, Method.GET);
     }
 
     public URI createUploadUrl(String bucket, String objectName, Duration ttl) {
-        return buildUrl(bucket, objectName, ttl, HttpMethod.PUT);
+        return buildUrl(bucket, objectName, ttl, Method.PUT);
     }
 
-    private URI buildUrl(String bucket, String objectName, Duration ttl, HttpMethod method) {
+    private URI buildUrl(String bucket, String objectName, Duration ttl, Method method) {
         try {
             long expiry = ttl != null ? ttl.toSeconds() : properties.getPresignedUrlTtlSeconds();
             return URI.create(minioClient.getPresignedObjectUrl(

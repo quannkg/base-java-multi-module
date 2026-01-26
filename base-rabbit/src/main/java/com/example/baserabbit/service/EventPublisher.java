@@ -2,9 +2,8 @@ package com.example.baserabbit.service;
 
 import com.example.baserabbit.config.RabbitProperties;
 import java.util.Map;
+import org.springframework.amqp.rabbit.connection.CorrelationData;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.rabbit.support.CorrelationData;
-import org.springframework.amqp.support.PostProcessor;
 import org.springframework.util.Assert;
 
 public class EventPublisher {

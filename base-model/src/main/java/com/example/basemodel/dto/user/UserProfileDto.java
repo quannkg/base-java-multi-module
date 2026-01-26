@@ -15,5 +15,16 @@ public class UserProfileDto {
     private final Long orgId;
     private final Set<String> permissions;
     private final Set<String> groups;
+    private final String displayName;
+    private final String penName;
+    private final String firstName;
+    private final String lastName;
+    private final String nickname;
+    private final String pseudonym;
+    private final String gender;
+    private final String phoneNumber;
+    private final String email;
+    private final String address;
+    private final String avatarUrl;
+    private final String bio;
 }
-

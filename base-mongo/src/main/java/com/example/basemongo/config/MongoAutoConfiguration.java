@@ -1,5 +1,7 @@
 package com.example.basemongo.config;
 
+import com.example.basemongo.repository.BlogVersionDocumentRepository;
+import com.example.basemongo.service.BlogVersionArchiveService;
 import com.example.basemongo.service.MongoSequenceService;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
@@ -12,9 +14,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.mongodb.config.EnableMongoAuditing;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 @AutoConfiguration
 @EnableMongoAuditing
+@EnableMongoRepositories(basePackages = "com.example.basemongo.repository")
 @EnableConfigurationProperties(MongoProperties.class)
 public class MongoAutoConfiguration {
 
@@ -45,5 +49,11 @@ public class MongoAutoConfiguration {
     @ConditionalOnMissingBean
     public AuditorAware<String> auditorAware() {
         return () -> java.util.Optional.of("system"); // integrate with security later
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public BlogVersionArchiveService blogVersionArchiveService(BlogVersionDocumentRepository repository) {
+        return new BlogVersionArchiveService(repository);
     }
 }

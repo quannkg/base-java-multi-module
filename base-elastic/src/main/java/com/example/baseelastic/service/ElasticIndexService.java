@@ -5,6 +5,7 @@ import co.elastic.clients.elasticsearch._types.mapping.Property;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.DeleteRequest;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
 import co.elastic.clients.elasticsearch.core.IndexResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
@@ -105,6 +106,17 @@ public class ElasticIndexService {
             return new PageImpl<>(content, pageable, response.hits().total() != null ? response.hits().total().value() : content.size());
         } catch (IOException e) {
             throw new IllegalStateException("Failed to search index " + index, e);
+        }
+    }
+
+    public void deleteDocument(String index, String id) {
+        try {
+            DeleteRequest request = DeleteRequest.of(builder -> builder
+                .index(indexOrDefault(index))
+                .id(id));
+            client.delete(request);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to delete document " + id + " from " + index, e);
         }
     }
 
